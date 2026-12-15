@@ -132,8 +132,7 @@ class BugSplat:
 
         base_url = f'https://{self.database}.bugsplat.com'
 
-        # Create feedback.json and zip it. The server reads the group from 'title'.
-        feedback_json = json.dumps({'title': group, 'description': description or self.description})
+        feedback_json = json.dumps({'group': group, 'description': description or self.description})
         zip_buffer = io.BytesIO()
         with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
             zf.writestr('feedback.json', feedback_json)
