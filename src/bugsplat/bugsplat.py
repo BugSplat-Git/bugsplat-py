@@ -1,6 +1,7 @@
 import io
 import json
 import os
+import platform
 import traceback
 import logging
 import zipfile
@@ -12,6 +13,46 @@ import requests
 
 # setup a basic logging config if one isn't already set
 logging.basicConfig(level=logging.INFO)
+
+_ARCHITECTURES = {
+    'x86_64': 'x64',
+    'amd64': 'x64',
+    'arm64': 'arm64',
+    'aarch64': 'arm64',
+    'i386': 'x86',
+    'i686': 'x86',
+    'x86': 'x86',
+}
+
+
+def detect_environment() -> str:
+    """Describe the Python runtime, OS and architecture, for example 'Python 3.12.1 macOS 15.2 arm64'."""
+    try:
+        implementation = platform.python_implementation()
+        runtime = 'Python' if implementation == 'CPython' else implementation
+        parts = [runtime, platform.python_version(), *_describe_os()]
+        machine = platform.machine()
+        if machine:
+            parts.append(_ARCHITECTURES.get(machine.lower(), machine))
+        return ' '.join(p for p in parts if p)[:255]
+    except Exception:
+        return ''
+
+
+def _describe_os() -> List[str]:
+    system = platform.system()
+    if system == 'Darwin':
+        return ['macOS', platform.mac_ver()[0]]
+    if system == 'Windows':
+        return ['Windows', platform.release()]
+    if system == 'Linux':
+        try:
+            release = platform.freedesktop_os_release()
+            return [release.get('NAME', 'Linux'), release.get('VERSION_ID', '')]
+        except (AttributeError, OSError):
+            return ['Linux']
+    return [system, platform.release()]
+
 
 class BugSplat:
     def __init__(self,
@@ -28,6 +69,7 @@ class BugSplat:
         self.email = ''
         self.user = ''
         self.logger = logger or logging.getLogger(__name__)
+        self.environment = detect_environment()
 
     def set_default_additional_file_paths(self, additional_file_paths: List[PathLike]):
         self.additional_file_paths = additional_file_paths
@@ -75,7 +117,8 @@ class BugSplat:
             'exceptionMessage': str(ex),
             'email': email or self.email,
             'user': user or self.user,
-            'callstack': callstack
+            'callstack': callstack,
+            'environment': self.environment
         }
 
         try:

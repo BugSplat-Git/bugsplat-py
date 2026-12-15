@@ -117,4 +117,10 @@ source .venv/bin/activate
 pip install .
 ```
 
+5. Run the unit tests
+
+```shell
+python -m unittest discover -s tests -p 'test_post*.py'
+```
+
 Thanks for using BugSplat ❤️
