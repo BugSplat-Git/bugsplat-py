@@ -3,7 +3,6 @@ import json
 import os
 import traceback
 import logging
-import warnings
 import zipfile
 from os import PathLike
 from pathlib import Path
@@ -92,14 +91,12 @@ class BugSplat:
             self.logger.exception('Crash post failed!', exc_info=ex)
 
     def post_feedback(self,
-                      group: str = '',
+                      group: str,
                       description: str = '',
                       email: str = '',
                       user: str = '',
                       app_key: str = '',
-                      additional_file_paths: List[PathLike] = None,
-                      *,
-                      title: str = ''):
+                      additional_file_paths: List[PathLike] = None):
         """Post user feedback to BugSplat using the presigned URL upload flow.
 
         Args:
@@ -111,16 +108,7 @@ class BugSplat:
             user: Name or id of the user submitting feedback.
             app_key: Application key for support response page variation.
             additional_file_paths: List of file paths to attach alongside the feedback.
-            title: Deprecated. Use group.
         """
-        if title:
-            warnings.warn(
-                "post_feedback's title argument is deprecated, use group",
-                DeprecationWarning,
-                stacklevel=2
-            )
-            group = group or title
-
         if not additional_file_paths:
             additional_file_paths = self.additional_file_paths
 
