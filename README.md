@@ -85,6 +85,22 @@ except Exception as e:
 
 <img width="1713" alt="BugSplat Crash Page" src="https://user-images.githubusercontent.com/2646053/175091507-32a9c505-1d26-4d5b-aef7-44b5a347ddb4.png">
 
+## 💬 User Feedback
+
+Call `post_feedback` to send feedback from your users. `group` is required: it is the category the report is filed under, such as `'Bug'`, `'Friction'` or `'Idea'`. Put the specifics of one report in `description`.
+
+```python
+bugsplat.post_feedback(
+    'Bug',
+    description='The export button does nothing',
+    email='barney@bugsplat.com',
+    user='Barney',
+    additional_file_paths=['./path/to/screenshot.png']
+)
+```
+
+> **Upgrading from 1.x:** version 2.0.0 renamed `post_feedback`'s first argument from `title` to `group`. Calls that pass it by position need no change; replace `title=` with `group=` in calls that pass it by keyword.
+
 ## 🧑‍💻 Development
 
 To configure a development environment:

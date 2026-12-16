@@ -134,7 +134,7 @@ class BugSplat:
             self.logger.exception('Crash post failed!', exc_info=ex)
 
     def post_feedback(self,
-                      title: str,
+                      group: str,
                       description: str = '',
                       email: str = '',
                       user: str = '',
@@ -143,7 +143,9 @@ class BugSplat:
         """Post user feedback to BugSplat using the presigned URL upload flow.
 
         Args:
-            title: Feedback title, used as the stack key for grouping in the dashboard.
+            group: The category to file the feedback under (required), for example
+                'Bug', 'Friction', 'Configuration', 'Idea' or 'UX (Menus)'. Put the
+                specifics of one report in the description.
             description: Additional feedback context.
             email: Email of the user submitting feedback.
             user: Name or id of the user submitting feedback.
@@ -153,16 +155,15 @@ class BugSplat:
         if not additional_file_paths:
             additional_file_paths = self.additional_file_paths
 
-        if not title:
-            self.logger.error('Error: title cannot be empty when posting feedback to BugSplat')
+        if not group:
+            self.logger.error('Error: group cannot be empty when posting feedback to BugSplat')
             return
 
         self.logger.info(f'About to post feedback to database {self.database}...\n')
 
         base_url = f'https://{self.database}.bugsplat.com'
 
-        # Create feedback.json and zip it
-        feedback_json = json.dumps({'title': title, 'description': description or self.description})
+        feedback_json = json.dumps({'group': group, 'description': description or self.description})
         zip_buffer = io.BytesIO()
         with zipfile.ZipFile(zip_buffer, 'w', zipfile.ZIP_DEFLATED) as zf:
             zf.writestr('feedback.json', feedback_json)
